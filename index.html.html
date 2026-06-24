@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NANOTECH — Connecting You To The Future</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000305;
+    --deep: #020818;
+    --blue: #00aaff;
+    --cyan: #00fff0;
+    --purple: #7b2fff;
+    --white: #e8f4ff;
+    --dim: rgba(0,170,255,0.08);
+    --glow: 0 0 20px rgba(0,170,255,0.6), 0 0 60px rgba(0,170,255,0.2);
+    --glow-cyan: 0 0 20px rgba(0,255,240,0.5), 0 0 60px rgba(0,255,240,0.15);
+    --glow-purple: 0 0 20px rgba(123,47,255,0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s;
+    box-shadow: var(--glow-cyan);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,255,240,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+
+  /* CANVAS BACKGROUND */
+  #bgCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.7;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    background: linear-gradient(180deg, rgba(0,3,5,0.95) 0%, transparent 100%);
+    border-bottom: 1px solid rgba(0,170,255,0.1);
+    backdrop-filter: blur(10px);
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 12px rgba(0,255,240,0.5));
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(232,244,255,0.6);
+    text-decoration: none;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--cyan);
+    transition: width 0.3s;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 10px 24px;
+    border: 1px solid var(--blue);
+    color: var(--blue);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    background: transparent;
+  }
+
+  .nav-cta:hover {
+    background: var(--blue);
+    color: var(--black);
+    box-shadow: var(--glow);
+  }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 40px 80px;
+    overflow: hidden;
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+  .hero-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    border: 1px solid rgba(0,255,240,0.3);
+    padding: 6px 20px;
+    margin-bottom: 32px;
+    animation: pulse-border 3s infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { border-color: rgba(0,255,240,0.3); box-shadow: none; }
+    50% { border-color: rgba(0,255,240,0.8); box-shadow: 0 0 20px rgba(0,255,240,0.2); }
+  }
+
+  .hero-tagline {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    color: var(--blue);
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(2.2rem, 5vw, 4.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+
+  .hero-title .line1 {
+    display: block;
+    background: linear-gradient(90deg, var(--white) 0%, var(--cyan) 60%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 30px rgba(0,255,240,0.3));
+  }
+
+  .hero-title .line2 {
+    display: block;
+    font-size: clamp(1.4rem, 3vw, 2.6rem);
+    color: rgba(232,244,255,0.5);
+    font-weight: 400;
+    margin-top: 8px;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: rgba(232,244,255,0.5);
+    margin: 28px 0 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.7s forwards;
+  }
+
+  .hero-sub span {
+    color: var(--cyan);
+    margin: 0 8px;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+
+  .btn-primary {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 16px 40px;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    color: var(--black);
+    text-decoration: none;
+    text-transform: uppercase;
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+  }
+
+  .btn-primary:hover { box-shadow: var(--glow); transform: translateY(-2px); }
+  .btn-primary:hover::before { left: 100%; }
+
+  .btn-secondary {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 16px 40px;
+    border: 1px solid rgba(0,170,255,0.4);
+    color: var(--blue);
+    text-decoration: none;
+    text-transform: uppercase;
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    transition: all 0.3s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--blue);
+    box-shadow: var(--glow);
+    background: rgba(0,170,255,0.07);
+    transform: translateY(-2px);
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.5;
+    animation: fadeIn 1.5s 1.5s forwards;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(180deg, var(--cyan), transparent);
+    animation: scroll-pulse 2s infinite;
+  }
+
+  @keyframes scroll-pulse {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+    50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    100% { transform: scaleY(1); transform-origin: bottom; opacity: 0; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 0.5; }
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(90deg, rgba(0,170,255,0.05), rgba(0,255,240,0.05), rgba(123,47,255,0.05));
+    border-top: 1px solid rgba(0,170,255,0.15);
+    border-bottom: 1px solid rgba(0,170,255,0.15);
+    padding: 30px 60px;
+    display: flex;
+    justify-content: center;
+    gap: 80px;
+    flex-wrap: wrap;
+  }
+
+  .stat-item {
+    text-align: center;
+    position: relative;
+  }
+
+  .stat-item::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 40px;
+    background: rgba(0,170,255,0.2);
+  }
+
+  .stat-item:last-child::after { display: none; }
+
+  .stat-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(232,244,255,0.4);
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  /* SECTION COMMON */
+  section {
+    position: relative;
+    z-index: 2;
+    padding: 100px 60px;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 70px;
+  }
+
+  .section-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 900;
+    background: linear-gradient(90deg, var(--white), rgba(232,244,255,0.6));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+
+  .section-line {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    margin: 0 auto;
+    box-shadow: var(--glow);
+  }
+
+  /* ABOUT */
+  #about {
+    background: linear-gradient(180deg, transparent, rgba(0,170,255,0.03), transparent);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .about-text p {
+    font-size: 1.1rem;
+    font-weight: 400;
+    line-height: 1.8;
+    color: rgba(232,244,255,0.65);
+    margin-bottom: 20px;
+  }
+
+  .about-text p strong {
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .about-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hexagon-ring {
+    width: 280px;
+    height: 280px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hex-svg {
+    position: absolute;
+    animation: rotate-slow 20s linear infinite;
+  }
+
+  .hex-inner {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    text-align: center;
+    color: var(--cyan);
+    line-height: 1.4;
+    text-shadow: var(--glow-cyan);
+    z-index: 2;
+  }
+
+  @keyframes rotate-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .feature-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 30px;
+  }
+
+  .pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border: 1px solid rgba(0,170,255,0.25);
+    color: var(--blue);
+    background: rgba(0,170,255,0.05);
+    transition: all 0.3s;
+  }
+
+  .pill:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: var(--glow-cyan);
+    background: rgba(0,255,240,0.05);
+  }
+
+  /* SERVICES */
+  #services {
+    background: radial-gradient(ellipse at center, rgba(0,170,255,0.04) 0%, transparent 70%);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .service-card {
+    background: linear-gradient(135deg, rgba(0,170,255,0.04), rgba(123,47,255,0.04));
+    border: 1px solid rgba(0,170,255,0.12);
+    padding: 36px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    cursor: default;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0,170,255,0.06), transparent);
+    transition: left 0.6s;
+  }
+
+  .service-card:hover { 
+    border-color: rgba(0,255,240,0.4);
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(0,170,255,0.15), inset 0 0 30px rgba(0,255,240,0.03);
+  }
+
+  .service-card:hover::before { left: 100%; }
+
+  .service-icon {
+    font-size: 2.2rem;
+    margin-bottom: 18px;
+    display: block;
+    filter: drop-shadow(0 0 10px rgba(0,255,240,0.4));
+    transition: transform 0.3s;
+  }
+
+  .service-card:hover .service-icon { transform: scale(1.15); }
+
+  .service-card h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .service-card p {
+    font-size: 0.9rem;
+    color: rgba(232,244,255,0.5);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .service-corner {
+    position: absolute;
+    top: 0; right: 0;
+    width: 16px; height: 16px;
+    background: rgba(0,170,255,0.2);
+  }
+
+  /* PACKAGES */
+  #packages {
+    background: linear-gradient(180deg, transparent, rgba(123,47,255,0.04), transparent);
+  }
+
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .package-card {
+    background: linear-gradient(180deg, rgba(0,170,255,0.06), rgba(0,170,255,0.02));
+    border: 1px solid rgba(0,170,255,0.15);
+    padding: 36px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+    cursor: default;
+  }
+
+  .package-card.featured {
+    background: linear-gradient(180deg, rgba(0,255,240,0.08), rgba(0,170,255,0.04));
+    border-color: rgba(0,255,240,0.3);
+    transform: scale(1.04);
+  }
+
+  .package-card.featured::before {
+    content: 'POPULAR';
+    position: absolute;
+    top: 12px; right: -20px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.55rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--black);
+    background: linear-gradient(90deg, var(--cyan), var(--blue));
+    padding: 4px 28px;
+    transform: rotate(45deg);
+    transform-origin: center;
+    right: -8px;
+  }
+
+  .package-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    border-color: var(--cyan);
+    box-shadow: 0 30px 60px rgba(0,170,255,0.2), var(--glow-cyan);
+  }
+
+  .package-card.featured:hover { transform: translateY(-12px) scale(1.06); }
+
+  .package-speed {
+    font-family: 'Orbitron', monospace;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--cyan);
+    display: block;
+    text-shadow: var(--glow-cyan);
+    animation: speed-pulse 3s infinite;
+  }
+
+  @keyframes speed-pulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.3); }
+  }
+
+  .package-unit {
+    font-size: 0.8rem;
+    color: rgba(0,255,240,0.6);
+    letter-spacing: 2px;
+  }
+
+  .package-price {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--white);
+    margin: 16px 0 4px;
+  }
+
+  .package-price span {
+    font-size: 0.75rem;
+    color: rgba(232,244,255,0.4);
+    font-weight: 400;
+  }
+
+  .package-label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(232,244,255,0.35);
+    margin-bottom: 20px;
+  }
+
+  .package-features {
+    list-style: none;
+    font-size: 0.82rem;
+    color: rgba(232,244,255,0.5);
+    text-align: left;
+    margin-bottom: 24px;
+  }
+
+  .package-features li {
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .package-features li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--cyan);
+    font-size: 0.7rem;
+  }
+
+  .package-btn {
+    display: block;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 10px 20px;
+    border: 1px solid rgba(0,170,255,0.3);
+    color: var(--blue);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+
+  .package-btn:hover, .package-card.featured .package-btn {
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    color: var(--black);
+    border-color: transparent;
+    box-shadow: var(--glow);
+  }
+
+  /* WHY CHOOSE US */
+  #why {
+    background: radial-gradient(ellipse at right, rgba(123,47,255,0.05), transparent 60%);
+  }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 32px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .why-item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 24px;
+    border-left: 2px solid rgba(0,170,255,0.15);
+    transition: all 0.3s;
+  }
+
+  .why-item:hover {
+    border-left-color: var(--cyan);
+    background: rgba(0,255,240,0.02);
+    transform: translateX(8px);
+  }
+
+  .why-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 10px rgba(0,255,240,0.3));
+  }
+
+  .why-text h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .why-text p {
+    font-size: 0.88rem;
+    color: rgba(232,244,255,0.5);
+    line-height: 1.6;
+  }
+
+  /* COVERAGE MAP */
+  #coverage {
+    background: linear-gradient(180deg, transparent, rgba(0,170,255,0.03), transparent);
+  }
+
+  .map-container {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    height: 420px;
+    background: radial-gradient(ellipse, rgba(0,170,255,0.06) 0%, transparent 70%);
+    border: 1px solid rgba(0,170,255,0.12);
+  }
+
+  #mapCanvas { width: 100%; height: 100%; }
+
+  /* TESTIMONIALS */
+  #testimonials {
+    background: radial-gradient(ellipse at left, rgba(123,47,255,0.04), transparent 60%);
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .testimonial-card {
+    background: linear-gradient(135deg, rgba(0,170,255,0.04), rgba(123,47,255,0.04));
+    border: 1px solid rgba(0,170,255,0.1);
+    padding: 32px;
+    position: relative;
+    transition: all 0.3s;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+  }
+
+  .testimonial-card:hover {
+    border-color: rgba(0,170,255,0.25);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,170,255,0.1);
+  }
+
+  .testimonial-quote {
+    font-size: 3rem;
+    color: rgba(0,170,255,0.2);
+    font-family: Georgia, serif;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+
+  .testimonial-card p {
+    font-size: 0.95rem;
+    color: rgba(232,244,255,0.65);
+    line-height: 1.7;
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .author-avatar {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--white);
+    flex-shrink: 0;
+  }
+
+  .author-info strong {
+    display: block;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+
+  .author-info span {
+    font-size: 0.75rem;
+    color: var(--cyan);
+    letter-spacing: 1px;
+  }
+
+  /* CONTACT */
+  #contact {
+    background: linear-gradient(180deg, transparent, rgba(0,170,255,0.04));
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    max-width: 1000px;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  .contact-info h3 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+
+  .contact-info > p {
+    font-size: 0.9rem;
+    color: rgba(232,244,255,0.5);
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+
+  .contact-items { display: flex; flex-direction: column; gap: 20px; }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border: 1px solid rgba(0,170,255,0.12);
+    background: rgba(0,170,255,0.03);
+    transition: all 0.3s;
+    text-decoration: none;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  }
+
+  .contact-item:hover {
+    border-color: rgba(0,255,240,0.35);
+    background: rgba(0,255,240,0.05);
+    transform: translateX(6px);
+  }
+
+  .contact-item-icon {
+    font-size: 1.4rem;
+    filter: drop-shadow(0 0 8px rgba(0,255,240,0.4));
+    flex-shrink: 0;
+  }
+
+  .contact-item-text strong {
+    display: block;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+
+  .contact-item-text span {
+    font-size: 0.8rem;
+    color: var(--cyan);
+    letter-spacing: 1px;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-group { position: relative; }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    background: rgba(0,170,255,0.04);
+    border: 1px solid rgba(0,170,255,0.15);
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 14px 16px;
+    outline: none;
+    transition: all 0.3s;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group textarea { resize: vertical; min-height: 100px; }
+
+  .form-group input::placeholder,
+  .form-group textarea::placeholder {
+    color: rgba(232,244,255,0.25);
+    letter-spacing: 1px;
+    font-size: 0.85rem;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,255,240,0.1);
+    background: rgba(0,255,240,0.04);
+  }
+
+  .form-group select option { background: var(--deep); }
+
+  .form-submit {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    color: var(--black);
+    border: none;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .form-submit::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+  }
+
+  .form-submit:hover { box-shadow: var(--glow); }
+  .form-submit:hover::before { left: 100%; }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(180deg, transparent, rgba(0,170,255,0.04));
+    border-top: 1px solid rgba(0,170,255,0.1);
+    padding: 60px 60px 30px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    max-width: 1200px;
+    margin: 0 auto 50px;
+  }
+
+  .footer-brand .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: block;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 0 10px rgba(0,255,240,0.3));
+  }
+
+  .footer-brand p {
+    font-size: 0.88rem;
+    color: rgba(232,244,255,0.4);
+    line-height: 1.6;
+    max-width: 260px;
+  }
+
+  .footer-col h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .footer-col ul li a {
+    font-size: 0.88rem;
+    color: rgba(232,244,255,0.4);
+    text-decoration: none;
+    transition: all 0.3s;
+    letter-spacing: 0.5px;
+  }
+
+  .footer-col ul li a:hover {
+    color: var(--cyan);
+    padding-left: 6px;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(0,170,255,0.08);
+    padding-top: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-bottom p {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(232,244,255,0.2);
+    letter-spacing: 1px;
+  }
+
+  .footer-bottom p span { color: var(--cyan); }
+
+  /* WHATSAPP FLOAT */
+  .whatsapp-float {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    z-index: 500;
+    width: 58px; height: 58px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+    transition: all 0.3s;
+    animation: float-bob 3s ease-in-out infinite;
+  }
+
+  .whatsapp-float:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 30px rgba(37,211,102,0.6);
+  }
+
+  @keyframes float-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .whatsapp-float:hover { animation: none; }
+
+  /* SIGNAL WAVE */
+  .signal-wave {
+    position: absolute;
+    border: 1px solid rgba(0,170,255,0.15);
+    border-radius: 50%;
+    animation: signal-expand 3s infinite;
+  }
+
+  @keyframes signal-expand {
+    0% { width: 0; height: 0; opacity: 0.8; }
+    100% { width: 120px; height: 120px; opacity: 0; margin-top: -60px; margin-left: -60px; }
+  }
+
+  /* SPEED METER */
+  .speed-container {
+    position: relative;
+    display: inline-block;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 70px 24px; }
+    .about-grid { grid-template-columns: 1fr; gap: 50px; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .stats-bar { padding: 24px; gap: 40px; }
+    .stat-item::after { display: none; }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- BACKGROUND CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/254790645205" class="whatsapp-float" target="_blank" title="Chat on WhatsApp">💬</a>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">NANOTECH</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#packages">Packages</a></li>
+    <li><a href="#coverage">Coverage</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Get Connected</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">ESTABLISHED · TRUSTED · CONNECTED</div>
+    <div class="hero-tagline">// NEXT-GEN NETWORKING SOLUTIONS</div>
+    <h1 class="hero-title">
+      <span class="line1">NANOTECH</span>
+      <span class="line2">Reliable Networking &<br>Fibre Solutions</span>
+    </h1>
+    <p class="hero-sub">
+      <span>Fast Internet</span>•<span>Smart Networking</span>•<span>Professional IT Solutions</span>
+    </p>
+    <div class="hero-buttons">
+      <a href="#packages" class="btn-primary">View Packages</a>
+      <a href="#contact" class="btn-secondary">Get a Quote</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-number" data-target="100">0</span>
+    <span class="stat-label">Connected Clients</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" data-target="24">0</span>
+    <span class="stat-label">Hour Support</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" data-target="99">0</span>
+    <span class="stat-label">% Network Uptime</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number" data-target="30">0</span>
+    <span class="stat-label">Mbps Max Speed</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">// WHO WE ARE</span>
+    <h2 class="section-title">Powering Modern Connectivity</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p><strong>NANOTECH</strong> is your trusted fibre and networking partner, delivering premium internet connectivity and professional IT solutions to homes and businesses.</p>
+      <p>We specialize in <strong>high-speed fibre installation</strong>, enterprise networking, WiFi optimization, and end-to-end IT support — all backed by a team that truly cares about uptime and reliability.</p>
+      <p>Our mission is simple: <strong>Connecting You To The Future</strong>. Fast. Stable. Reliable.</p>
+      <div class="feature-pills">
+        <span class="pill">FIBRE OPTIC</span>
+        <span class="pill">HIGH-SPEED</span>
+        <span class="pill">24/7 SUPPORT</span>
+        <span class="pill">ENTERPRISE GRADE</span>
+        <span class="pill">CERTIFIED TEAM</span>
+        <span class="pill">RAPID INSTALL</span>
+      </div>
+    </div>
+    <div class="about-visual reveal">
+      <div class="hexagon-ring">
+        <svg class="hex-svg" width="280" height="280" viewBox="0 0 280 280">
+          <polygon points="140,10 270,75 270,205 140,270 10,205 10,75" fill="none" stroke="rgba(0,170,255,0.2)" stroke-width="1" stroke-dasharray="8,6"/>
+          <polygon points="140,30 250,87 250,193 140,250 30,193 30,87" fill="none" stroke="rgba(0,255,240,0.1)" stroke-width="1"/>
+        </svg>
+        <svg class="hex-svg" width="200" height="200" viewBox="0 0 200 200" style="animation-direction: reverse; animation-duration: 14s;">
+          <polygon points="100,5 195,52 195,148 100,195 5,148 5,52" fill="none" stroke="rgba(123,47,255,0.25)" stroke-width="1" stroke-dasharray="4,8"/>
+        </svg>
+        <div class="hex-inner">
+          NANO<br>TECH<br>
+          <span style="font-size:0.6rem;color:rgba(0,255,240,0.5);letter-spacing:3px;">NETWORKS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">// WHAT WE DO</span>
+    <h2 class="section-title">Professional Services</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-corner"></div>
+      <span class="service-icon">🔌</span>
+      <h3>Fibre Internet Installation</h3>
+      <p>Lightning-fast fibre optic connectivity installed professionally at your home or office.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-corner"></div>
+      <span class="service-icon">📡</span>
+      <h3>WiFi Installation</h3>
+      <p>Full-coverage wireless networks with enterprise-grade access points and seamless roaming.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-corner"></div>
+      <span class="service-icon">📷</span>
+      <h3>CCTV Installation</h3>
+      <p>Advanced IP camera systems with remote monitoring for homes and businesses.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-corner"></div>
+      <span class="service-icon">⚙️</span>
+      <h3>Network Configuration</h3>
+      <p>Expert configuration of firewalls, VLANs, switches, and full network infrastructure.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-corner"></div>
+      <span class="service-icon">🗄️</span>
+      <h3>Structured Cabling</h3>
+      <p>Clean, organized data and voice cabling with Cat6/Cat7 and fibre patch panels.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-corner"></div>
+      <span class="service-icon">🔧</span>
+      <h3>Router & Switch Setup</h3>
+      <p>Professional setup and configuration of routers, managed switches, and network gear.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-corner"></div>
+      <span class="service-icon">💻</span>
+      <h3>IT Support Services</h3>
+      <p>On-site and remote IT support, system maintenance, and proactive network monitoring.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-corner"></div>
+      <span class="service-icon">🌐</span>
+      <h3>Website Development</h3>
+      <p>Modern, high-performance websites and web applications built for your business growth.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section id="packages">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">// INTERNET PACKAGES</span>
+    <h2 class="section-title">Choose Your Speed</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="packages-grid">
+    <div class="package-card reveal">
+      <span class="package-speed">6</span>
+      <span class="package-unit">Mbps</span>
+      <div class="package-price">Ksh 1,500<span>/mo</span></div>
+      <div class="package-label">Starter Plan</div>
+      <ul class="package-features">
+        <li>Home use</li>
+        <li>Unlimited data</li>
+        <li>Free installation</li>
+      </ul>
+      <a href="#contact" class="package-btn">Get Started</a>
+    </div>
+    <div class="package-card reveal">
+      <span class="package-speed">8</span>
+      <span class="package-unit">Mbps</span>
+      <div class="package-price">Ksh 1,800<span>/mo</span></div>
+      <div class="package-label">Basic Plan</div>
+      <ul class="package-features">
+        <li>Home + streaming</li>
+        <li>Unlimited data</li>
+        <li>Free installation</li>
+      </ul>
+      <a href="#contact" class="package-btn">Get Started</a>
+    </div>
+    <div class="package-card reveal">
+      <span class="package-speed">10</span>
+      <span class="package-unit">Mbps</span>
+      <div class="package-price">Ksh 2,000<span>/mo</span></div>
+      <div class="package-label">Standard Plan</div>
+      <ul class="package-features">
+        <li>Home + work</li>
+        <li>Unlimited data</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="#contact" class="package-btn">Get Started</a>
+    </div>
+    <div class="package-card featured reveal">
+      <span class="package-speed">15</span>
+      <span class="package-unit">Mbps</span>
+      <div class="package-price">Ksh 2,500<span>/mo</span></div>
+      <div class="package-label">Pro Plan</div>
+      <ul class="package-features">
+        <li>Home + office</li>
+        <li>Unlimited data</li>
+        <li>24/7 support</li>
+      </ul>
+      <a href="#contact" class="package-btn">Get Started</a>
+    </div>
+    <div class="package-card reveal">
+      <span class="package-speed">20</span>
+      <span class="package-unit">Mbps</span>
+      <div class="package-price">Ksh 3,000<span>/mo</span></div>
+      <div class="package-label">Business Plan</div>
+      <ul class="package-features">
+        <li>Small business</li>
+        <li>Unlimited data</li>
+        <li>Dedicated support</li>
+      </ul>
+      <a href="#contact" class="package-btn">Get Started</a>
+    </div>
+    <div class="package-card reveal">
+      <span class="package-speed">30</span>
+      <span class="package-unit">Mbps</span>
+      <div class="package-price">Ksh 4,000<span>/mo</span></div>
+      <div class="package-label">Enterprise Plan</div>
+      <ul class="package-features">
+        <li>Enterprise grade</li>
+        <li>Unlimited data</li>
+        <li>SLA guaranteed</li>
+      </ul>
+      <a href="#contact" class="package-btn">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section id="why">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">// WHY NANOTECH</span>
+    <h2 class="section-title">Why Choose Us</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="why-grid">
+    <div class="why-item reveal">
+      <span class="why-icon">⚡</span>
+      <div class="why-text">
+        <h4>Ultra-Fast Speeds</h4>
+        <p>Genuine fibre optic speeds with symmetric upload and download, no throttling ever.</p>
+      </div>
+    </div>
+    <div class="why-item reveal">
+      <span class="why-icon">🛡️</span>
+      <div class="why-text">
+        <h4>99% Uptime SLA</h4>
+        <p>Enterprise-grade infrastructure with redundant links ensuring maximum reliability.</p>
+      </div>
+    </div>
+    <div class="why-item reveal">
+      <span class="why-icon">🕐</span>
+      <div class="why-text">
+        <h4>24/7 Support</h4>
+        <p>Round-the-clock technical support via phone, WhatsApp, and remote monitoring.</p>
+      </div>
+    </div>
+    <div class="why-item reveal">
+      <span class="why-icon">🔩</span>
+      <div class="why-text">
+        <h4>Expert Installation</h4>
+        <p>Certified technicians with years of experience in fibre and enterprise networking.</p>
+      </div>
+    </div>
+    <div class="why-item reveal">
+      <span class="why-icon">💰</span>
+      <div class="why-text">
+        <h4>Competitive Pricing</h4>
+        <p>Premium connectivity at accessible prices with flexible packages for every need.</p>
+      </div>
+    </div>
+    <div class="why-item reveal">
+      <span class="why-icon">📈</span>
+      <div class="why-text">
+        <h4>Scalable Solutions</h4>
+        <p>Easily upgrade your plan as your household or business connectivity needs grow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COVERAGE MAP -->
+<section id="coverage">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">// NETWORK COVERAGE</span>
+    <h2 class="section-title">Our Coverage Network</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="map-container reveal">
+    <canvas id="mapCanvas"></canvas>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">// CLIENT FEEDBACK</span>
+    <h2 class="section-title">What Clients Say</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal">
+      <div class="testimonial-quote">"</div>
+      <p>NANOTECH transformed our office connectivity. Installation was clean, professional, and our speeds are consistently blazing. Zero downtime in 8 months.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">JM</div>
+        <div class="author-info">
+          <strong>James Mwangi</strong>
+          <span>Business Owner</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <div class="testimonial-quote">"</div>
+      <p>The 15 Mbps package is perfect for our family. Streaming, gaming, working from home — all happening simultaneously without any lag. Incredible value.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">AK</div>
+        <div class="author-info">
+          <strong>Amina Kariuki</strong>
+          <span>Homeowner</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal">
+      <div class="testimonial-quote">"</div>
+      <p>Their 24/7 support is real. Had an issue at 11pm and they resolved it remotely within 20 minutes. That level of service is why I recommend NANOTECH to everyone.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">PO</div>
+        <div class="author-info">
+          <strong>Peter Odhiambo</strong>
+          <span>IT Manager</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header reveal">
+    <span class="section-eyebrow">// GET IN TOUCH</span>
+    <h2 class="section-title">Get Connected Today</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <h3>Reach Out To Us</h3>
+      <p>Ready to experience next-level connectivity? Contact our team and we'll get you set up fast.</p>
+      <div class="contact-items">
+        <a href="tel:0117504684" class="contact-item">
+          <span class="contact-item-icon">📞</span>
+          <div class="contact-item-text">
+            <strong>Call Us</strong>
+            <span>0117 504 684</span>
+          </div>
+        </a>
+        <a href="https://wa.me/254790645205" class="contact-item" target="_blank">
+          <span class="contact-item-icon">💬</span>
+          <div class="contact-item-text">
+            <strong>WhatsApp</strong>
+            <span>0790 645 205</span>
+          </div>
+        </a>
+        <a href="mailto:samalex5xz@gmail.com" class="contact-item">
+          <span class="contact-item-icon">✉️</span>
+          <div class="contact-item-text">
+            <strong>Email Us</strong>
+            <span>samalex5xz@gmail.com</span>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <div class="form-group">
+        <input type="text" placeholder="YOUR NAME">
+      </div>
+      <div class="form-group">
+        <input type="tel" placeholder="PHONE NUMBER">
+      </div>
+      <div class="form-group">
+        <input type="email" placeholder="EMAIL ADDRESS">
+      </div>
+      <div class="form-group">
+        <select>
+          <option value="" disabled selected style="color:rgba(232,244,255,0.25)">SELECT A SERVICE</option>
+          <option>Fibre Internet Installation</option>
+          <option>WiFi Installation</option>
+          <option>CCTV Installation</option>
+          <option>Network Configuration</option>
+          <option>IT Support Services</option>
+          <option>Website Development</option>
+          <option>Internet Package Query</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <textarea placeholder="YOUR MESSAGE OR ENQUIRY..."></textarea>
+      </div>
+      <button class="form-submit" onclick="handleSubmit(this)">SEND MESSAGE ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo">NANOTECH</span>
+      <p>Connecting you to the future with premium fibre and networking solutions. Fast. Stable. Reliable.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Fibre Installation</a></li>
+        <li><a href="#services">WiFi Setup</a></li>
+        <li><a href="#services">CCTV Systems</a></li>
+        <li><a href="#services">IT Support</a></li>
+        <li><a href="#services">Web Development</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Packages</h4>
+      <ul>
+        <li><a href="#packages">6 Mbps — Ksh 1,500</a></li>
+        <li><a href="#packages">10 Mbps — Ksh 2,000</a></li>
+        <li><a href="#packages">15 Mbps — Ksh 2,500</a></li>
+        <li><a href="#packages">20 Mbps — Ksh 3,000</a></li>
+        <li><a href="#packages">30 Mbps — Ksh 4,000</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:0117504684">📞 0117 504 684</a></li>
+        <li><a href="https://wa.me/254790645205">💬 0790 645 205</a></li>
+        <li><a href="mailto:samalex5xz@gmail.com">✉ Email Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 <span>NANOTECH</span> Networking. All rights reserved.</p>
+    <p>Connecting You To The <span>Future</span></p>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.15;
+  ringY += (mouseY - ringY) * 0.15;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursorRing.style.transform = 'translate(-50%,-50%) scale(1.6)'; cursorRing.style.borderColor = 'rgba(0,255,240,0.8)'; });
+  el.addEventListener('mouseleave', () => { cursorRing.style.transform = 'translate(-50%,-50%) scale(1)'; cursorRing.style.borderColor = 'rgba(0,255,240,0.4)'; });
+});
+
+// BG CANVAS - Network particles
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+const particles = [];
+const connections = [];
+const COUNT = 80;
+
+for (let i = 0; i < COUNT; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 2 + 1,
+    pulse: Math.random() * Math.PI * 2,
+    type: Math.random() > 0.85 ? 'node' : 'dot'
+  });
+}
+
+function drawBg() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Data flow pulses
+  connections.forEach((c, i) => {
+    c.progress += 0.008;
+    if (c.progress > 1) { connections.splice(i, 1); return; }
+    const px = c.x1 + (c.x2 - c.x1) * c.progress;
+    const py = c.y1 + (c.y2 - c.y1) * c.progress;
+    const grad = ctx.createRadialGradient(px, py, 0, px, py, 4);
+    grad.addColorStop(0, 'rgba(0,255,240,0.9)');
+    grad.addColorStop(1, 'transparent');
+    ctx.beginPath();
+    ctx.arc(px, py, 4, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  });
+
+  particles.forEach((p, i) => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    p.pulse += 0.02;
+
+    particles.forEach((q, j) => {
+      if (j <= i) return;
+      const dx = p.x - q.x, dy = p.y - q.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 180) {
+        const alpha = (1 - dist / 180) * 0.15;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = `rgba(0,170,255,${alpha})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+        if (Math.random() < 0.0008) {
+          connections.push({ x1: p.x, y1: p.y, x2: q.x, y2: q.y, progress: 0 });
+        }
+      }
+    });
+
+    const alpha = 0.3 + 0.3 * Math.sin(p.pulse);
+    if (p.type === 'node') {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r + 2, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(0,255,240,${alpha})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.type === 'node' ? `rgba(0,255,240,${alpha})` : `rgba(0,170,255,${alpha * 0.8})`;
+    ctx.fill();
+  });
+
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+// MAP CANVAS
+const mapCanvas = document.getElementById('mapCanvas');
+const mctx = mapCanvas.getContext('2d');
+
+function resizeMap() {
+  mapCanvas.width = mapCanvas.offsetWidth;
+  mapCanvas.height = mapCanvas.offsetHeight;
+}
+resizeMap();
+window.addEventListener('resize', resizeMap);
+
+const nodes = [
+  { x: 0.5, y: 0.5, label: 'HQ', main: true },
+  { x: 0.25, y: 0.3, label: 'Zone A' },
+  { x: 0.75, y: 0.25, label: 'Zone B' },
+  { x: 0.2, y: 0.65, label: 'Zone C' },
+  { x: 0.8, y: 0.6, label: 'Zone D' },
+  { x: 0.45, y: 0.8, label: 'Zone E' },
+  { x: 0.65, y: 0.75, label: 'Zone F' },
+  { x: 0.35, y: 0.18, label: 'Zone G' },
+  { x: 0.85, y: 0.4, label: 'Zone H' },
+  { x: 0.1, y: 0.45, label: 'Zone I' },
+];
+
+const mapPulses = nodes.map(() => ({ progress: Math.random(), active: true }));
+
+function drawMap() {
+  mctx.clearRect(0, 0, mapCanvas.width, mapCanvas.height);
+  const W = mapCanvas.width, H = mapCanvas.height;
+
+  // Background grid
+  mctx.strokeStyle = 'rgba(0,170,255,0.04)';
+  mctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 40) {
+    mctx.beginPath(); mctx.moveTo(x, 0); mctx.lineTo(x, H); mctx.stroke();
+  }
+  for (let y = 0; y < H; y += 40) {
+    mctx.beginPath(); mctx.moveTo(0, y); mctx.lineTo(W, y); mctx.stroke();
+  }
+
+  // Connection lines
+  nodes.forEach((n, i) => {
+    if (i === 0) return;
+    const hq = nodes[0];
+    const x1 = hq.x * W, y1 = hq.y * H, x2 = n.x * W, y2 = n.y * H;
+    const grad = mctx.createLinearGradient(x1, y1, x2, y2);
+    grad.addColorStop(0, 'rgba(0,255,240,0.4)');
+    grad.addColorStop(1, 'rgba(0,170,255,0.1)');
+    mctx.beginPath();
+    mctx.moveTo(x1, y1);
+    mctx.lineTo(x2, y2);
+    mctx.strokeStyle = grad;
+    mctx.lineWidth = 1;
+    mctx.setLineDash([4, 6]);
+    mctx.stroke();
+    mctx.setLineDash([]);
+
+    // Pulse along line
+    const p = mapPulses[i];
+    p.progress += 0.005;
+    if (p.progress > 1) p.progress = 0;
+    const px = x1 + (x2 - x1) * p.progress;
+    const py = y1 + (y2 - y1) * p.progress;
+    mctx.beginPath();
+    mctx.arc(px, py, 3, 0, Math.PI * 2);
+    mctx.fillStyle = 'rgba(0,255,240,0.9)';
+    mctx.fill();
+  });
+
+  // Nodes
+  nodes.forEach((n, i) => {
+    const x = n.x * W, y = n.y * H;
+    const t = Date.now() / 1000;
+    const pulse = (Math.sin(t * 2 + i) + 1) / 2;
+
+    if (n.main) {
+      for (let r = 1; r <= 3; r++) {
+        mctx.beginPath();
+        mctx.arc(x, y, 8 + r * 10 + pulse * 5, 0, Math.PI * 2);
+        mctx.strokeStyle = `rgba(0,255,240,${0.15 / r})`;
+        mctx.lineWidth = 1;
+        mctx.stroke();
+      }
+    }
+
+    const grd = mctx.createRadialGradient(x, y, 0, x, y, n.main ? 10 : 6);
+    grd.addColorStop(0, n.main ? 'rgba(0,255,240,1)' : 'rgba(0,170,255,0.9)');
+    grd.addColorStop(1, 'transparent');
+    mctx.beginPath();
+    mctx.arc(x, y, n.main ? 10 : 6, 0, Math.PI * 2);
+    mctx.fillStyle = grd;
+    mctx.fill();
+
+    mctx.fillStyle = n.main ? 'rgba(0,255,240,0.9)' : 'rgba(232,244,255,0.5)';
+    mctx.font = n.main ? 'bold 11px Orbitron, monospace' : '10px Rajdhani, sans-serif';
+    mctx.fillText(n.label, x + 12, y + 4);
+  });
+
+  requestAnimationFrame(drawMap);
+}
+drawMap();
+
+// COUNTER ANIMATION
+function animateCounters() {
+  document.querySelectorAll('[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.floor(current) + (target === 99 ? '%' : target === 100 ? '+' : target === 24 ? '/7' : 'Mbps');
+      if (current >= target) clearInterval(timer);
+    }, 25);
+  });
+}
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Trigger counters when stats bar is visible
+const statsObserver = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting) { animateCounters(); statsObserver.disconnect(); }
+}, { threshold: 0.5 });
+statsObserver.observe(document.querySelector('.stats-bar'));
+
+// FORM SUBMIT
+function handleSubmit(btn) {
+  btn.textContent = 'SENDING...';
+  setTimeout(() => {
+    btn.textContent = '✓ MESSAGE SENT';
+    btn.style.background = 'linear-gradient(135deg, #00cc88, #00ffbb)';
+    setTimeout(() => {
+      btn.textContent = 'SEND MESSAGE ▶';
+      btn.style.background = '';
+    }, 3000);
+  }, 1500);
+}
+</script>
+</body>
+</html>
